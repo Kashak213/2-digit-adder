@@ -9,22 +9,18 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-The 101 Password Lock uses three input switches and logic gates to check if the correct password is entered. The circuit uses two AND gates and two NOT gates to compare the inputs to the password 101. When the correct combination is entered, the green LED turns on, indicating that the system is unlocked. If any other combination is entered the red LED turns on, indicating that the system is locked.
+The 2-Digit Keypad Adding Calculator lets you press numbers from 0 to 9 and keeps a running sum from 00 to 99. Each button press sends a 4-bit binary number into inputs 0 through 3 and triggers input 4. Inside the chip, an edge detector makes sure each press only adds once, a 4-bit adder with decimal correction updates the ones digit, and a counter increments the tens digit whenever the ones digit passes 9. The chip outputs the ones digit on outputs 0 through 3 and the tens digit on outputs 4 through 7.
 
 ## How to test
 
-To test the project, use the first three input switches (input 0,1,2). Set input 0 to ON, input 1 to OFF, and input 2 to ON. This combinatiom creates the password 101, which should turn on the green LED. Try changing any of the switches to verify that the green LED turns off and the red LED turns on for incorrect combinations. If the combination is 101 the green LED should be on but when any kthe combination such as 110 is entered the red LED should be on.
+Run the clock at 100 Hz and press the red CLR button to reset the display to 00. Press any number button from 0 to 9 to add it to the total on the two 7-segment displays. For example, pressing 7, then 8, then 9 should show 07, 15, and 24. Press CLR at any time to go back to 00.
 
 ## External hardware
 
-3 input switches (1 or 0 positions) for entering the password
+0 to 9 keypad buttons and a CLR reset button
 
-1 green LED to indicate an unlocked state
+2 seven-segment displays (for the tens and ones digits)
 
-1 red LED to indicate a locked state
+Pull-up resistors and wires for connecting the buttons and displays
 
-Resistors for the LEDs
-
-Wires and a breadboard for connecting the components
-
-The logic gates are printed on the chip, so no external logic gates are required
+The calculator logic (edge detector, adder, BCD correction, and registers) is printed on the chip
