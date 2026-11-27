@@ -1,39 +1,10 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/wokwi_test/badge.svg) ![](../../workflows/fpga/badge.svg)
-
-# Tiny Tapeout Wokwi Project Template
-
-- [Read the documentation for project](docs/info.md)
-
-## What is Tiny Tapeout?
-
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
-
-To learn more and get started, visit https://tinytapeout.com.
-
-## Wokwi Projects
-
-Edit the [info.yaml](info.yaml) and change the `wokwi_id` to the ID of your Wokwi project. You can find the ID in the URL of your project, it's the big number after `wokwi.com/projects/`.
-
-The GitHub action will automatically fetch the digital netlist from Wokwi and build the ASIC files.
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+# 2-Digit Keypad Adding Calculator
+## How it works
+This project is a two-digit decimal adding calculator (00 to 99) designed at the gate level in Wokwi for Tiny Tapeout. Whenever a digit from 0 to 9 is pressed, its 4-bit Binary Coded Decimal (BCD) value is sent to the chip on inputs ui[3:0] along with a key strobe signal on ui[4]. Inside the chip, a two-stage D flip-flop rising edge detector watches ui[4] on a 100 Hz system clock and produces a single-cycle enable pulse per press so holding a button down does not add the digit more than once.
+On each enable pulse, a 4-bit ripple-carry binary adder sums the incoming digit with the stored ones register. A combinational BCD correction stage then checks whether the sum is 10 or greater; when an overflow happens, it adds 6 to wrap the ones digit back into base 10 and sends a carry signal to the tens stage. The ones digit is stored in four D flip-flops with 2-to-1 multiplexers for hold and update control, while the tens digit is tracked by a synchronous mod-10 BCD counter that increments whenever both the enable pulse and the ones carry are high. Both registers share an active-low synchronous reset on rst_n to clear the total back to 00, and the current total is driven continuously onto the eight output pins as two 4-bit BCD values.
+## Pinout
+Inputs ui[0] through ui[3] take the 4-bit BCD digit from 0 to 9, and ui[4] is the key strobe that goes high whenever any digit button is pressed. Inputs ui[5] through ui[7] are unused. On the output side, uo[0] through uo[3] output the ones digit in 4-bit BCD, and uo[4] through uo[7] output the tens digit in 4-bit BCD. The chip uses clk at 100 Hz and an active-low synchronous clear on rst_n.
+## How to test
+Run the clock at 100 Hz and press the CLR button (pulling rst_n low) to reset the total to 00. Press any digit key from 0 to 9, or drive a 4-bit BCD value onto ui[3:0] while pulsing ui[4] high for at least two clock cycles, and check that the running sum updates on uo[7:4] for the tens place and uo[3:0] for the ones place. For example, pressing 7, then 8, then 9 should produce 07, 15, and 24. Pressing CLR at any time resets both digits back to 00.
+## External hardware
+The Wokwi testbench uses a 0 to 9 pushbutton keypad with a combinational BCD encoder wired to ui[3:0] and ui[4], along with an active-low CLR pushbutton wired to rst_n. On the output side, two common-cathode 7-segment displays are driven by external combinational BCD-to-7-segment decoders connected to uo[7:4] for the tens digit and uo[3:0] for the ones digit.
