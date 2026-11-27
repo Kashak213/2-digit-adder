@@ -1,10 +1,37 @@
 # 2-Digit Keypad Adding Calculator
-## How it works
-This project is a two-digit decimal adding calculator (00 to 99) designed at the gate level in Wokwi for Tiny Tapeout. Whenever a digit from 0 to 9 is pressed, its 4-bit Binary Coded Decimal (BCD) value is sent to the chip on inputs ui[3:0] along with a key strobe signal on ui[4]. Inside the chip, a two-stage D flip-flop rising edge detector watches ui[4] on a 100 Hz system clock and produces a single-cycle enable pulse per press so holding a button down does not add the digit more than once.
-On each enable pulse, a 4-bit ripple-carry binary adder sums the incoming digit with the stored ones register. A combinational BCD correction stage then checks whether the sum is 10 or greater; when an overflow happens, it adds 6 to wrap the ones digit back into base 10 and sends a carry signal to the tens stage. The ones digit is stored in four D flip-flops with 2-to-1 multiplexers for hold and update control, while the tens digit is tracked by a synchronous mod-10 BCD counter that increments whenever both the enable pulse and the ones carry are high. Both registers share an active-low synchronous reset on rst_n to clear the total back to 00, and the current total is driven continuously onto the eight output pins as two 4-bit BCD values.
+
+A Tapeout digital logic project by Michael Vert and Aniket Dixit.
+
+Wokwi Project: https://wokwi.com/projects/481734548627973121
+
+3D Chip Layout (GDS Viewer): https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=https%3A%2F%2Fkashak213.github.io%2F2-digit-adder%2F%2Ftinytapeout.oas
+
+## Overview
+
+The 2-Digit Keypad Adding Calculator is a decimal adding chip designed at the gate level in Wokwi for silicon fabrication through Tiny Tapeout. It lets you press digits from 1 to 8 on a keypad and keeps a running sum from 00 to 99 across two 7-segment displays, with a clear button to reset the total back to 00.
+
+## Circuit Design
+
+All of the logic is built inside the chip and runs on a 100 Hz clock. When you press a button from 1 to 8 on inputs ui[0] through ui[7], an internal encoder converts it into a 4-bit binary number and triggers a key-pressed signal. A pair of flip-flops detects the start of each press so holding a button down only adds the number once. A 4-bit adder adds the new digit to the stored ones digit, and if the total reaches 10 or more, a decimal correction stage wraps the ones digit back into 0 through 9 and sends a carry to a tens counter. Both digits are saved in flip-flop registers that reset to 00 when the clear button (rst_n) is pressed. Finally, two built-in 7-segment decoders drive the ones display on uo[0] through uo[6] and the tens display on uio[0] through uio[6].
+
 ## Pinout
-Inputs ui[0] through ui[3] take the 4-bit BCD digit from 0 to 9, and ui[4] is the key strobe that goes high whenever any digit button is pressed. Inputs ui[5] through ui[7] are unused. On the output side, uo[0] through uo[3] output the ones digit in 4-bit BCD, and uo[4] through uo[7] output the tens digit in 4-bit BCD. The chip uses clk at 100 Hz and an active-low synchronous clear on rst_n.
-## How to test
-Run the clock at 100 Hz and press the CLR button (pulling rst_n low) to reset the total to 00. Press any digit key from 0 to 9, or drive a 4-bit BCD value onto ui[3:0] while pulsing ui[4] high for at least two clock cycles, and check that the running sum updates on uo[7:4] for the tens place and uo[3:0] for the ones place. For example, pressing 7, then 8, then 9 should produce 07, 15, and 24. Pressing CLR at any time resets both digits back to 00.
-## External hardware
-The Wokwi testbench uses a 0 to 9 pushbutton keypad with a combinational BCD encoder wired to ui[3:0] and ui[4], along with an active-low CLR pushbutton wired to rst_n. On the output side, two common-cathode 7-segment displays are driven by external combinational BCD-to-7-segment decoders connected to uo[7:4] for the tens digit and uo[3:0] for the ones digit.
+
+ui[0] to ui[7]: Keypad Buttons 1 through 8 (active low)
+
+uo[0] to uo[6]: Ones 7-Segment Display (Segments A through G)
+
+uio[0] to uio[6]: Tens 7-Segment Display (Segments A through G, configured as outputs)
+
+clk: 100 Hz System Clock
+
+rst_n: Clear Button (active low, resets total to 00)
+
+## Testing
+
+Open the Wokwi project link above and start the simulation. Press the red CLR button (or key C) to reset the two 7-segment displays to 00. Click any blue number button from 1 to 8 (or press keys 1 through 8 on your keyboard) and confirm that the running total updates on the displays. For example, pressing 7, then 8, then 6 should display 07, 15, and 21. Pressing CLR at any time resets the total back to 00.
+
+## Repository Files
+
+info.yaml contains the Tiny Tapeout project metadata, Wokwi ID, clock frequency, and pinout configuration.
+
+docs/info.md contains the project datasheet documentation.
